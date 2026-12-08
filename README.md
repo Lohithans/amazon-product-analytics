@@ -40,6 +40,14 @@ It provides an interactive dashboard with charts and visualizations to make prod
 - **Dashboard** – Presents product analytics in a user-friendly format.
 
 
+## Project Screenshots
+
+### Overview Dashboard
+
+![Amazon Product Analytics Overview](screenshots/overview.png)
+
+
+
 ## How to Run the Project
 
 1. Clone this repository:
@@ -88,4 +96,4 @@ It combines Python, Flask, Pandas, and web technologies to present product insig
 
 **Lohitha N.**
 
-B.Sc. Computer Science with Data Analytics Graduate
+B.Sc. Computer Science with Data Analytics Graduated
