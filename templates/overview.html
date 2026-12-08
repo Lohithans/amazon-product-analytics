@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block title %}Overview | Amazon Analytics{% endblock %}
+
+{% block page_heading %}Analytics Overview{% endblock %}
+
+{% block page_description %}
+Explore discount distribution and product category performance
+{% endblock %}
+
+{% block content %}
+
+<section class="welcome-banner">
+    <div>
+        <span class="welcome-tag">DATA VISUALIZATION</span>
+        <h2>Understand Your Product Data</h2>
+        <p>Analyze discount patterns and product categories using interactive charts.</p>
+    </div>
+    <div class="welcome-symbol">📈</div>
+</section>
+
+<section class="kpi-grid">
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Total Products</span>
+            <div class="kpi-icon blue">▤</div>
+        </div>
+        <h2>{{ total_products }}</h2>
+        <p>Products analyzed</p>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Average Discount</span>
+            <div class="kpi-icon orange">%</div>
+        </div>
+        <h2>{{ avg_discount }}%</h2>
+        <p>Average discount percentage</p>
+    </div>
+
+</section>
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Discount Distribution</h2>
+            <p>Number of products across different discount ranges.</p>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+
+        <div class="chart-card">
+            <h3>Products by Discount Range</h3>
+            <div class="chart-area">
+                <canvas id="discountChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <h3>Category-wise Product Distribution</h3>
+            <div class="chart-area">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Analysis Summary</h2>
+            <p>What these charts help you understand.</p>
+        </div>
+    </div>
+
+    <div class="quick-links">
+
+        <div class="quick-card">
+            <div class="quick-icon orange">%</div>
+            <h3>Discount Patterns</h3>
+            <p>Compare how many products fall into each discount range.</p>
+        </div>
+
+        <div class="quick-card">
+            <div class="quick-icon blue">▥</div>
+            <h3>Category Distribution</h3>
+            <p>Identify the categories with the largest number of products.</p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+<div id="overview-chart-data"
+     data-discount-labels="{{ discount_labels | tojson | forceescape }}"
+     data-discount-values="{{ discount_values | tojson | forceescape }}"
+     data-category-labels="{{ category_labels | tojson | forceescape }}"
+     data-category-values="{{ category_values | tojson | forceescape }}">
+</div>
+{% endblock %}

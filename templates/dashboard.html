@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Amazon Analytics{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block page_description %}
+Welcome to your Amazon Product Discount Analysis dashboard
+{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Section -->
+<section class="welcome-banner">
+    <div>
+        <span class="welcome-tag">ANALYTICS OVERVIEW</span>
+        <h2>Discover Product Insights</h2>
+        <p>
+            Explore Amazon product prices, customer ratings
+            and discount performance.
+        </p>
+    </div>
+
+    <div class="welcome-symbol">📊</div>
+</section>
+
+<!-- KPI CARDS -->
+<section class="kpi-grid">
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Total Products</span>
+            <div class="kpi-icon blue">▤</div>
+        </div>
+
+        <h2>{{ total_products }}</h2>
+        <p>Products available in dataset</p>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Average Discount</span>
+            <div class="kpi-icon orange">%</div>
+        </div>
+
+        <h2>{{ avg_discount }}%</h2>
+        <p>Average product discount</p>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Average Rating</span>
+            <div class="kpi-icon green">★</div>
+        </div>
+
+        <h2>{{ avg_rating }}</h2>
+        <p>Average customer rating</p>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Highest Discount</span>
+            <div class="kpi-icon purple">↗</div>
+        </div>
+
+        <h2>{{ highest_discount }}%</h2>
+        <p>Highest discount available</p>
+    </div>
+
+</section>
+
+<!-- QUICK NAVIGATION -->
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Explore Analytics</h2>
+            <p>Select a section to explore detailed insights.</p>
+        </div>
+    </div>
+
+    <div class="quick-links">
+
+        <a href="{{ url_for('overview') }}" class="quick-card">
+            <div class="quick-icon blue">▥</div>
+            <h3>Overview</h3>
+            <p>Explore charts and category analysis.</p>
+            <span>View Overview →</span>
+        </a>
+
+        <a href="{{ url_for('best_discounts') }}" class="quick-card">
+            <div class="quick-icon orange">★</div>
+            <h3>Best Discounts</h3>
+            <p>Find products with the highest discounts.</p>
+            <span>Explore Discounts →</span>
+        </a>
+
+        <a href="{{ url_for('products_page') }}" class="quick-card">
+            <div class="quick-icon green">▤</div>
+            <h3>Products</h3>
+            <p>Search and filter the product dataset.</p>
+            <span>View Products →</span>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

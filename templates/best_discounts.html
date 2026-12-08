@@ -1,0 +1,200 @@
+
+{% extends "base.html" %}
+
+{% block title %}Best Discounts | Amazon Analytics{% endblock %}
+
+{% block page_heading %}Best Discounts{% endblock %}
+
+{% block page_description %}
+Discover products offering the highest discounts
+{% endblock %}
+
+{% block content %}
+
+<section class="welcome-banner">
+    <div>
+        <span class="welcome-tag">TOP PRODUCT DEALS</span>
+        <h2>Highest Discount Products</h2>
+        <p>Explore the top 20 products ranked by discount percentage.</p>
+    </div>
+    <div class="welcome-symbol">🏆</div>
+</section>
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Top 20 Discounted Products</h2>
+            <p>Products arranged from highest to lowest discount.</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+
+        <table class="product-table">
+
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Actual Price</th>
+                    <th>Discounted Price</th>
+                    <th>You Save</th>
+                    <th>Discount</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in best_products %}
+                <tr>
+                    <td>
+                        <span class="rank-number">{{ loop.index }}</span>
+                    </td>
+
+                    <td class="product-name-cell" title="{{ product.product_name }}">
+    {{ product.product_name[:45] }}{% if product.product_name|length > 45 %}...{% endif %}
+</td>
+
+                    <td>{{ product.category }}</td>
+
+                    <td>₹{{ product.actual_price }}</td>
+
+                    <td>₹{{ product.discounted_price }}</td>
+                    <td>
+    ₹{{ (product.actual_price - product.discounted_price)|round(2) }}
+</td>
+
+                    <td>
+                    <span class="discount-badge">
+    {% if loop.first %}🏆 {% endif %}{{ product.discount_percentage }}%
+</span>    
+                    </td>
+
+                    <td>
+                        <span class="rating-value">
+                            ★ {{ product.rating }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="8">No products available.</td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Top 10 Best-Rated Products ⭐</h2>
+            <p>Products ranked by customer ratings.</p>
+        </div>
+    </div>
+    <div class="chart-card">
+    <h3>Pricing Comparison</h3>
+    <p>Compare actual price, discounted price and savings</p>
+
+    <div
+        id="pricing-chart-data"
+        data-labels='{{ pricing_chart_data.labels | tojson }}'
+        data-actual-prices='{{ pricing_chart_data.actual_prices | tojson }}'
+        data-discounted-prices='{{ pricing_chart_data.discounted_prices | tojson }}'
+        data-savings='{{ pricing_chart_data.savings | tojson }}'>
+    </div>
+
+    <div style="height: 350px;">
+        <canvas id="pricingComparisonChart"></canvas>
+    </div>
+</div>
+<div class="chart-card">
+    <h3>Discount Percentage Analysis</h3>
+    <p>Compare discount percentages across the top 10 products</p>
+
+    <div
+        id="discount-percentage-data"
+        data-labels='{{ discount_chart_data.labels | tojson }}'
+        data-values='{{ discount_chart_data["values"] | tojson }}'>
+    </div>
+
+
+    <div style="height: 350px;">
+        <canvas id="discountPercentageChart"></canvas>
+    </div>
+</div>
+
+    <div class="table-container">
+
+        <table class="product-table">
+
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Actual Price</th>
+                    <th>Discounted Price</th>
+                    <th>Discount</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in best_rated_products %}
+                <tr>
+                    <td>
+                        <span class="rank-number">{{ loop.index }}</span>
+                    </td>
+
+                    <td class="product-name-cell"
+                        title="{{ product.product_name }}">
+                        {{ product.product_name[:45] }}{% if product.product_name|length > 45 %}...{% endif %}
+                    </td>
+
+                    <td>{{ product.category }}</td>
+
+                    <td>₹{{ product.actual_price }}</td>
+
+                    <td>₹{{ product.discounted_price }}</td>
+
+                    <td>
+                        <span class="discount-badge">
+                            {{ product.discount_percentage }}%
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="rating-value">
+                            ⭐ {{ product.rating }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7">No rated products available.</td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+{% endblock %}

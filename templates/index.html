@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Product Discount Analysis</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Amazon<span>Analytics</span></h2>
+
+    <nav>
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#overview">Overview</a>
+        <a href="#best-products">Best Discounts</a>
+        <a href="#products">Products</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Product Analysis
+    </div>
+</div>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <h1>Amazon Product Analysis</h1>
+            <p>Product pricing and discount performance dashboard</p>
+        </div>
+        <div class="profile">AN</div>
+    </header>
+
+    <section id="dashboard">
+
+        <div class="section-heading">
+            <h2>Dashboard Overview</h2>
+            <p>Key performance indicators</p>
+        </div>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <p>Total Products</p>
+                <h2>{{ total_products }}</h2>
+                <span>Products in dataset</span>
+            </div>
+
+            <div class="kpi-card">
+                <p>Average Discount</p>
+                <h2>{{ avg_discount }}%</h2>
+                <span>Overall discount</span>
+            </div>
+
+            <div class="kpi-card">
+                <p>Average Rating</p>
+                <h2>{{ avg_rating }}</h2>
+                <span>Customer rating</span>
+            </div>
+
+            <div class="kpi-card">
+                <p>Highest Discount</p>
+                <h2>{{ highest_discount }}%</h2>
+                <span>Maximum discount</span>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="overview" class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Sales & Discount Insights</h2>
+            <p>Understand product discount distribution</p>
+        </div>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <h3>Discount Distribution</h3>
+                <canvas id="discountChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Products by Category</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="best-products" class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Best Discount Products</h2>
+            <p>Top products with the highest discounts</p>
+        </div>
+
+        <div class="table-container">
+            <table class="product-table">
+    <thead>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Discount</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in best_products %}
+                    <tr>
+                        <td title="{{ product.product_name }}">
+    {{ product.product_name[:40] }}{% if product.product_name|length > 40 %}...{% endif %}
+</td>
+                        <td>{{ product.category }}</td>
+                        <td>
+                            <span class="discount-badge">
+                                {{ product.discount_percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ product.rating }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No products available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="products" class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Product Details</h2>
+            <p>Search and filter products from the dataset</p>
+        </div>
+
+        <form method="GET" action="/" class="filter-form">
+
+            <div class="filter-group">
+                <label>Search Product</label>
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Enter product name..."
+                    value="{{ search }}">
+            </div>
+
+            <div class="filter-group">
+                <label>Category</label>
+                <select name="category">
+                    <option value="">All Categories</option>
+
+                    {% for category in categories %}
+                    <option value="{{ category }}"
+                        {% if selected_category == category %}selected{% endif %}>
+                        {{ category }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Minimum Discount (%)</label>
+                <input
+                    type="number"
+                    name="minimum_discount"
+                    min="0"
+                    max="100"
+                    value="{{ minimum_discount }}">
+            </div>
+
+            <button type="submit" class="filter-button">
+                Apply Filters
+            </button>
+
+            <a href="/" class="reset-button">Reset</a>
+
+        </form>
+
+        <div class="table-toolbar">
+            <p>Showing <strong>{{ filtered_count }}</strong> products</p>
+
+            <a
+                class="download-button"
+                href="{{ url_for('download', search=search, category=selected_category, minimum_discount=minimum_discount) }}">
+                Download CSV
+            </a>
+        </div>
+
+        <div class="table-container">
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Actual Price</th>
+                        <th>Discounted Price</th>
+                        <th>Discount</th>
+                        <th>Rating</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product.product_name }}</td>
+                        <td>{{ product.category }}</td>
+                        <td>₹{{ product.actual_price }}</td>
+                        <td>₹{{ product.discounted_price }}</td>
+                        <td>
+                            <span class="discount-badge">
+                                {{ product.discount_percentage }}%
+                            </span>
+                        </td>
+                        <td>{{ product.rating }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6">No matching products found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <footer>
+        Amazon Product Discount Analysis | Data Analytics Project
+    </footer>
+
+</main>
+
+<script>
+    const discountLabels = {{ discount_labels | tojson }};
+    const discountValues = {{ discount_values | tojson }};
+    const categoryLabels = {{ category_labels | tojson }};
+    const categoryValues = {{ category_values | tojson }};
+
+    new Chart(document.getElementById("discountChart"), {
+        type: "bar",
+        data: {
+            labels: discountLabels,
+            datasets: [{
+                label: "Number of Products",
+                data: discountValues,
+                backgroundColor: "#f59e0b",
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            }
+        }
+    });
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                data: categoryValues,
+                backgroundColor: [
+                    "#1e3a8a",
+                    "#f59e0b",
+                    "#0f766e",
+                    "#6366f1",
+                    "#dc6b35",
+                    "#64748b",
+                    "#a855f7"
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+</script>
+
+</body>
+</html>

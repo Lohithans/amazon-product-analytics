@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+
+{% block title %}Products | Amazon Analytics{% endblock %}
+
+{% block page_heading %}Product Analysis{% endblock %}
+
+{% block page_description %}
+Explore, search and filter Amazon products
+{% endblock %}
+
+{% block content %}
+
+<section class="welcome-banner">
+    <div>
+        <span class="welcome-tag">PRODUCT DATABASE</span>
+        <h2>Explore All Products</h2>
+        <p>Find product details, compare prices and analyze discounts.</p>
+    </div>
+    <div class="welcome-symbol">📦</div>
+</section>
+
+<section class="dashboard-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Search & Filter Products</h2>
+            <p>Use the filters below to find specific products.</p>
+        </div>
+    </div>
+
+    <form method="GET" action="{{ url_for('products_page') }}"
+          class="filter-form">
+
+        <div class="filter-group">
+            <label for="search">Product Name</label>
+            <input
+                type="text"
+                id="search"
+                name="search"
+                placeholder="Search products..."
+                value="{{ search }}">
+        </div>
+
+        <div class="filter-group">
+            <label for="category">Product Category</label>
+            <select id="category" name="category">
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+                <option value="{{ category }}"
+                    {% if selected_category == category %}selected{% endif %}>
+                    {{ category }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="minimum_discount">Minimum Discount (%)</label>
+            <input
+                type="number"
+                id="minimum_discount"
+                name="minimum_discount"
+                min="0"
+                max="100"
+                step="1"
+                value="{{ minimum_discount }}">
+        </div>
+        <div class="filter-group">
+    <label for="minimum_rating">Minimum Rating</label>
+    <select id="minimum_rating" name="minimum_rating">
+        <option value="0" {% if minimum_rating == "0" %}selected{% endif %}>All Ratings</option>
+        <option value="3" {% if minimum_rating == "3" %}selected{% endif %}>3+ Stars</option>
+        <option value="4" {% if minimum_rating == "4" %}selected{% endif %}>4+ Stars</option>
+        <option value="4.5" {% if minimum_rating == "4.5" %}selected{% endif %}>4.5+ Stars</option>
+    </select>
+</div>
+
+        <button type="submit" class="filter-button">
+            Apply Filters
+        </button>
+
+        <a href="{{ url_for('products_page') }}" class="reset-button">
+            Reset
+        </a>
+
+    </form>
+
+</section>
+
+<section class="dashboard-section">
+
+    <div class="table-toolbar">
+
+        <div>
+            <h2>Product Details</h2>
+            <p>Showing {{ products|length }} of {{ filtered_count }} matching products</p>
+        </div>
+
+       <a
+    class="download-button"
+    href="{{ url_for('download',
+        search=search,
+        category=selected_category,
+        minimum_discount=minimum_discount,
+        minimum_rating=minimum_rating) }}">
+    ↓ Download CSV
+</a>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="product-table">
+
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Actual Price</th>
+                    <th>Discounted Price</th>
+                    <th>Discount</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+                <tr>
+
+                    <td class="product-name-cell"
+    title="{{ product.product_name }}">
+    {{ product.product_name[:40] }}{% if product.product_name|length > 40 %}...{% endif %}
+</td>
+
+                    <td>
+                        <span class="category-label">
+                            {{ product.category }}
+                        </span>
+                    </td>
+
+                    <td>₹{{ product.actual_price }}</td>
+
+                    <td>₹{{ product.discounted_price }}</td>
+
+                    <td>
+                        <span class="discount-badge">
+                            {{ product.discount_percentage }}%
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="rating-value">
+                            ★ {{ product.rating }}
+                        </span>
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-message">
+                        No matching products found. Try changing your filters.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% if filtered_count > 300 %}
+    <p class="table-note">
+        Showing the first 300 matching products. Download CSV to get all matching records.
+    </p>
+    {% endif %}
+
+</section>
+
+{% endblock %}
